@@ -1,0 +1,43 @@
+[package]
+name = "mqtt-client-stm32-embassy"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+description = "An STM32 Nucleo-H563ZI as an MQTT client for EMQX, in async Rust with Embassy"
+
+[features]
+# Connect with TLS on port 8883 instead of plain TCP on port 1883.
+tls = ["aimdb-mqtt-connector/embassy-tls"]
+
+[dependencies]
+# Typed records and the MQTT client behind them
+aimdb-core = { version = "4.0", default-features = false, features = ["alloc", "defmt"] }
+aimdb-data-contracts = { version = "0.4", default-features = false, features = ["linkable-json"] }
+aimdb-embassy-adapter = { version = "0.9", default-features = false, features = ["embassy-runtime", "defmt", "net"] }
+aimdb-mqtt-connector = { version = "0.9.1", default-features = false, features = ["embassy-runtime", "defmt"] }
+serde = { version = "1", default-features = false, features = ["derive"] }
+
+# Embassy: async runtime, chip support and network stack
+embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread", "defmt"] }
+embassy-net = { version = "0.9", features = ["defmt", "tcp", "dns", "dhcpv4", "medium-ethernet"] }
+embassy-stm32 = { version = "0.6", features = ["defmt", "stm32h563zi", "memory-x", "time-driver-any", "unstable-pac"] }
+embassy-time = { version = "0.5", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768", "generic-queue-16"] }
+
+# Cortex-M runtime, heap and logging over the debug probe
+cortex-m = { version = "0.7", features = ["inline-asm", "critical-section-single-core"] }
+cortex-m-rt = "0.7"
+defmt = "1"
+defmt-rtt = "1"
+embedded-alloc = { version = "0.7", features = ["llff"] }
+panic-probe = { version = "1", features = ["print-defmt"] }
+static_cell = "2"
+
+[profile.release]
+debug = 2
+lto = true
+opt-level = "s"
+
+# This example is built on its own, not as part of a surrounding workspace.
+[workspace]
