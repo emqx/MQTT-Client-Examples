@@ -1,0 +1,4 @@
+[toolchain]
+channel = "1.98"
+components = ["clippy", "rustfmt"]
+targets = ["thumbv8m.main-none-eabihf"]
