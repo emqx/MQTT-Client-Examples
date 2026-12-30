@@ -11,8 +11,14 @@ import org.eclipse.paho.client.mqttv3.IMqttActionListener;
 import org.eclipse.paho.client.mqttv3.IMqttToken;
 import org.eclipse.paho.client.mqttv3.MqttAsyncClient;
 
+import java.security.SecureRandom;
+import java.util.Locale;
+
 public class ConnectionFragment extends BaseFragment {
 
+    // broker.emqx.io gives each username its own topic space.
+    // Use this username in every client that should exchange messages with this one.
+    private static final String USERNAME = String.format(Locale.ROOT, "emqx-%016x", new SecureRandom().nextLong());
 
     private EditText mHost;
     private EditText mPort;
@@ -42,6 +48,8 @@ public class ConnectionFragment extends BaseFragment {
         mClientId = view.findViewById(R.id.clientid);
         mClientId.setText(MqttAsyncClient.generateClientId());
         mUsername = view.findViewById(R.id.username);
+        mUsername.setText(USERNAME);
+        Log.d("ConnectionFragment", "Username: " + USERNAME);
         mPassword = view.findViewById(R.id.password);
         mTlsButton = view.findViewById(R.id.tls_true);
         mButton = view.findViewById(R.id.btn_connect);
