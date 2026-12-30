@@ -42,10 +42,14 @@ micropython -m mip install umqtt.simple
 
 ## 运行
 
+broker.emqx.io 为每个用户名提供独立的主题空间，因此 `pub.py` 和 `sub.py` 必须使用同一个用户名。请先运行 `sub.py`：它会生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`）并打印出来。将 `pub.py` 中的 `user` 设置为打印出的用户名，然后运行 `pub.py`。
+
 ```bash
 micropython sub.py
 micropython pub.py
 ```
+
+`pub_sub_*.py` 示例启动时也会生成一个随机用户名并打印出来。如需在其他客户端（例如 MQTTX）中与示例互通消息，请在该客户端中使用打印出的用户名。
 
 ## 参阅
 

@@ -55,3 +55,11 @@ make
 ```
 
 when you run qmqtt_example, make sure a local broker can access.
+
+`qmqtt_example` generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. broker.emqx.io gives each username its own topic space: start the subscriber first, then pass the username it prints to the publisher, and use the same username in any other client, such as MQTTX, that should exchange messages with them.
+
+```shell
+./client/qmqtt_example sub
+# in another terminal
+./client/qmqtt_example pub <printed username>
+```

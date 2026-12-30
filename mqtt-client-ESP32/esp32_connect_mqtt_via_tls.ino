@@ -9,7 +9,9 @@ const char *password = "WIFI_PASSWORD";   // Replace with your WiFi password
 // MQTT Broker settings
 const char *mqtt_broker = "broker.emqx.io";
 const char *mqtt_topic = "emqx/esp32";
-const char *mqtt_username = "emqx";
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+char mqtt_username[22];  // "emqx-" + 16 random hex characters, generated in setup()
 const char *mqtt_password = "public";
 const int mqtt_port = 8883;
 
@@ -83,6 +85,9 @@ void mqttCallback(char *topic, byte *payload, unsigned int length);
 void setup() {
     Serial.begin(115200);
     connectToWiFi();
+    snprintf(mqtt_username, sizeof(mqtt_username), "emqx-%08lx%08lx",
+             (unsigned long) esp_random(), (unsigned long) esp_random());
+    Serial.printf("Username: %s\n", mqtt_username);
 
     // Set Root CA certificate
     esp_client.setCACert(ca_cert);

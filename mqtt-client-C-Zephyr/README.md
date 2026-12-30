@@ -195,6 +195,8 @@ docker run -d --name emqx \
 mqtt_cli conn -h broker.emqx.io -p 1883
 ```
 
+未指定 `-u` 时，`mqtt_cli` 会在首次连接时生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`）并打印出来，重启前的 conn / sub / pub 命令都使用它。broker.emqx.io 为每个用户名提供独立的主题空间：如需在其他客户端（例如 MQTTX 或另一个 Zephyr 实例）中与它互通消息，请在该客户端中使用打印出的用户名（`mqtt_cli` 使用 `-u <your-username>` 指定）。如果自行指定用户名，请使用一个唯一且难以猜测的用户名（例如一个较长的随机字符串），并在所有需要互通消息的客户端中使用同一个用户名。
+
 > **注意**：公网测试服务器为共享环境，不保证稳定性和消息隐私，仅适合快速体验，不应用于正式开发或生产。
 
 ### 2.2 基于 Docker 的 Zephyr RTOS 开发环境搭建与 West 工具链准备
@@ -302,7 +304,7 @@ flowchart TD
 | `-i, --client_id` | MQTT Client ID | 随机生成 |
 | `-k, --keepalive` | 心跳间隔（秒） | `60` |
 | `--no_clean` | 禁用 Clean Session | `false` |
-| `-u, --username` | 用户名认证 | — |
+| `-u, --username` | 用户名 | 随机生成，重启前保持不变 |
 | `-P, --password` | 密码认证 | — |
 
 

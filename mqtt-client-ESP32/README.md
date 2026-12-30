@@ -28,6 +28,12 @@ Sketch -> Include Library -> Manage Libraries... -> Type PubSubClient in Search 
 * esp32_DS18B20_sensor_via_tls.ino: ESP32 connects to the MQTT broker via TLS and uploads DS18B20 temperature sensor data
 * esp32_soil_moisture_sensor_via_tls.ino: ESP32 connects to the MQTT broker via TLS and uploads soil moisture sensor data
 
+## Username
+
+Each sketch generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at boot and prints it on the serial monitor. broker.emqx.io gives each username its own topic space: to exchange messages with the ESP32 from another client, such as MQTTX, use the printed username in that client.
+
+The esp32_DS18B20_temp_chart example uses the same username on the ESP32 and in its web application, see its README.
+
 ## TLS Config
 
 For TLS connection example code, the default includes DigiCert Global Root G2 (broker.emqx.io.crt) and DigiCert Global Root CA (emqxsl-ca.crt) ca_cert certificates, please modify according to the usage scenario.

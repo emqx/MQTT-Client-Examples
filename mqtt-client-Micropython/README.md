@@ -43,10 +43,14 @@ micropython -m mip install umqtt.simple
 
 ## Run
 
+broker.emqx.io gives each username its own topic space, so `pub.py` and `sub.py` must use the same username. Run `sub.py` first: it generates a random username such as `emqx-1a2b3c4d5e6f7a8b` and prints it. Set `user` in `pub.py` to the printed username, then run `pub.py`.
+
 ```bash
 micropython sub.py
 micropython pub.py
 ```
+
+The `pub_sub_*.py` examples also generate a random username at start and print it. To exchange messages with them from another client, such as MQTTX, use the printed username in that client.
 
 ## Other
 

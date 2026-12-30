@@ -13,7 +13,9 @@ To run this script:
 $ micropython pub_sub_tls.py
 """
 
+import binascii
 import json
+import os
 import random
 import ssl
 import time
@@ -26,7 +28,9 @@ import wifi
 SERVER = "broker.emqx.io"
 PORT = 8883
 CLIENT_ID = 'micropython-client-{id}'.format(id=random.getrandbits(8))
-USERNAME = 'emqx'
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+USERNAME = 'emqx-' + binascii.hexlify(os.urandom(8)).decode()
 PASSWORD = 'public'
 TOPIC = "raspberry/mqtt"
 CA_CERTS_PATH = "./certs/broker.emqx.io-ca.der"  # use the public broker CA
@@ -73,6 +77,7 @@ def loop_publish(client):
 
 
 def run():
+    print('Username: {username}'.format(username=USERNAME))
     wifi.connect()
     client = connect()
     subscribe(client)

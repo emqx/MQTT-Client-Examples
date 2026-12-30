@@ -60,7 +60,7 @@ nng_mqtt_msg_set_packet_type(msg, NNG_MQTT_CONNECT);
 nng_mqtt_msg_set_connect_keep_alive(msg, 60);
 nng_mqtt_msg_set_connect_clean_session(msg, true);
 nng_mqtt_msg_set_connect_proto_version(msg, opts->version);
- nng_mqtt_msg_set_connect_user_name(msg, "admin");
+ nng_mqtt_msg_set_connect_user_name(msg, opts->username);
  nng_mqtt_msg_set_connect_password(msg, "public");
 ```
 
@@ -213,7 +213,7 @@ mqtt_async:
                     [default: mqtt-tcp://127.0.0.1:1883]
     -n, --parallel  <number of works> (default: 32)
     -v, --version   <mqtt version> (default: 4)
-    -u, --username  <username>
+    -u, --username  <username> (default: random emqx-<16 hex characters>)
     -P, --password  <password>
     --sqlite        enable sqlite cache (default: false)
     -s, --secure    enable ssl/tls mode (default: disable)
@@ -222,6 +222,8 @@ mqtt_async:
     --key           <key file path>
     --pey_pass      <key password>
 ```
+
+如果没有指定 `-u`，示例会生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`）并打印出来。broker.emqx.io 为每个用户名提供独立的主题空间：如需在其他客户端（例如 MQTTX）中与示例互通消息，请在该客户端中使用打印出的用户名。
 
 ```shell
 # connect broker via tcp

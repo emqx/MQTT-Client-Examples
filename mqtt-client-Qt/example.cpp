@@ -33,6 +33,7 @@
 #include <QCoreApplication>
 #include <QTimer>
 #include <iostream>
+#include <random>
 
 // Broker address. QHostAddress supports IP addresses, except for special cases like localhost and null.
 // const QHostAddress EXAMPLE_HOST = QHostAddress::Null;
@@ -166,8 +167,8 @@ class Subscriber : public QMQTT::Client
 
 int main(int argc, char** argv)
 {
-    if (argc != 2) {
-        std::cout << "Usage: qmqtt_example [pub | sub]" << std::endl;
+    if (argc != 2 && argc != 3) {
+        std::cout << "Usage: qmqtt_example [pub | sub] [username]" << std::endl;
         return -1;
     }
 
@@ -176,9 +177,16 @@ int main(int argc, char** argv)
 
         QTextStream qout(stdout);
         qout<< "Unknown arguments: " << s << endl;
-        std::cout << "Usage: qmqtt_example [pub | sub]" << std::endl;
+        std::cout << "Usage: qmqtt_example [pub | sub] [username]" << std::endl;
         return -1;
     }
+
+    // broker.emqx.io gives each username its own topic space. Use this username in every
+    // client that should exchange messages with this one (pass it as the second argument).
+    std::random_device rd;
+    QString username = argc == 3 ? QString(argv[2])
+        : QString("emqx-%1%2").arg(rd(), 8, 16, QChar('0')).arg(rd(), 8, 16, QChar('0'));
+    std::cout << "Username: " << username.toStdString() << std::endl;
 
 
     // Define a Qt application object, the entry point for Qt GUI programs
@@ -197,7 +205,7 @@ int main(int argc, char** argv)
        // Set client ID
        subscriber.setClientId("sub_client");
        // Set username
-       subscriber.setUsername("username");
+       subscriber.setUsername(username);
        // Set password
        subscriber.setPassword("password");
        // Set whether to auto-reconnect
@@ -220,7 +228,7 @@ int main(int argc, char** argv)
 
         // publisher.setHostName("broker.emqx.io");
         publisher.setClientId("pub_client11");
-        publisher.setUsername("username");
+        publisher.setUsername(username);
         publisher.setPassword("password");
         publisher.setAutoReconnect(true);
         publisher.setAutoReconnectInterval(100);

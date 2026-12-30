@@ -5,7 +5,9 @@ $ micropython -m mip install umqtt.simple
 To run this script:
 $ micropython pub_sub_tcp.py
 """
+import binascii
 import json
+import os
 import random
 import time
 
@@ -17,7 +19,9 @@ import wifi
 SERVER = "broker.emqx.io"
 PORT = 1883
 CLIENT_ID = 'micropython-client-{id}'.format(id=random.getrandbits(8))
-USERNAME = 'emqx'
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+USERNAME = 'emqx-' + binascii.hexlify(os.urandom(8)).decode()
 PASSWORD = 'public'
 TOPIC = "raspberry/mqtt"
 
@@ -54,6 +58,7 @@ def loop_publish(client):
 
 
 def run():
+    print('Username: {username}'.format(username=USERNAME))
     wifi.connect()
     client = connect()
     subscribe(client)

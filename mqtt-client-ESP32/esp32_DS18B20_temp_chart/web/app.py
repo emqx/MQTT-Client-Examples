@@ -5,6 +5,7 @@ import logging
 import os
 import ssl
 import random
+import secrets
 import sqlite3
 from typing import Dict, Any, List, Optional
 
@@ -25,7 +26,9 @@ SLACK_WEBHOOK: str = 'https://hooks.slack.com/services'
 MQTT_TOPIC: str = 'emqx/esp32/telemetry'
 app.config['MQTT_BROKER_URL'] = 'broker.emqx.io'
 app.config['MQTT_BROKER_PORT'] = 8883
-app.config['MQTT_USERNAME'] = ''
+# broker.emqx.io gives each username its own topic space. Use the same username here
+# and in the ESP32 code; set MQTT_USERNAME, or a random one is generated at start.
+app.config['MQTT_USERNAME'] = os.environ.get('MQTT_USERNAME') or f'emqx-{secrets.token_hex(8)}'
 app.config['MQTT_PASSWORD'] = ''
 app.config['MQTT_KEEPALIVE'] = 60
 app.config['MQTT_CLIENT_ID'] = f"flask-mqtt-{random.randint(0, 100000)}"
@@ -40,6 +43,7 @@ app.config['MQTT_RECONNECT_DELAY'] = 3
 
 def init_mqtt(flask_app: Flask) -> None:
     global MQTT_CLIENT
+    logging.info(f"Username: {flask_app.config['MQTT_USERNAME']}")
     MQTT_CLIENT = Mqtt(flask_app)
 
     @MQTT_CLIENT.on_connect()

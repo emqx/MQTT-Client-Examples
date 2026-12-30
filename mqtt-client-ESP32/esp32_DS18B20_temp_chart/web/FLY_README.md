@@ -32,6 +32,7 @@ Based on the provided `fly.toml` configuration file, here's a deployment guide f
 
 #### 5. Deploy Your Application
 
+- Set the MQTT username, the same one as the ESP32 uses: `flyctl secrets set MQTT_USERNAME=<your-username>`. broker.emqx.io gives each username its own topic space; use a unique, hard-to-guess username, for example a long random string.
 - From your project directory, run `flyctl deploy`. This command will build your application's Docker image and deploy it to Fly.io.
 - Monitor the deployment process in your terminal to ensure it completes successfully.
 

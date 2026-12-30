@@ -217,6 +217,15 @@ client_parse_opts(int argc, char **argv, client_opts *opt)
 		opt->url = nng_strdup("mqtt-tcp://broker.emqx.io:1883");
 	}
 
+	if (opt->username == NULL) {
+		// broker.emqx.io gives each username its own topic space.
+		// Use this username in every client that should exchange messages with this one.
+		char username[22];
+		snprintf(username, sizeof(username), "emqx-%08x%08x",
+		    nng_random(), nng_random());
+		opt->username = nng_strdup(username);
+	}
+
 	if (opt->version == 0) {
 		opt->version = MQTT_PROTOCOL_VERSION_v311;
 	}
@@ -413,6 +422,7 @@ client(client_opts *opts)
 	    : nng_mqtt_client_open(&sock);
 
 	printf("connecting to %s\n", opts->url);
+	printf("Username: %s\n", opts->username);
 
 	if (rv != 0) {
 		fatal("nng_socket: %s", nng_strerror(rv));
@@ -588,7 +598,8 @@ usage(void)
 	       "mqtt-tcp://broker.emqx.io:1883]\n");
 	printf("    -n, --parallel   <number of works> (default: 32)\n");
 	printf("    -v, --version    <mqtt version> (default: 4)\n");
-	printf("    -u, --username   <username>\n");
+	printf("    -u, --username   <username> (default: random "
+	       "emqx-<16 hex characters>)\n");
 	printf("    -P, --password   <password>\n");
 	printf("    --sqlite         enable sqlite cache (default: false)\n");
 	printf(

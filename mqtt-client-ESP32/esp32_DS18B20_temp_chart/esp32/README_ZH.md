@@ -33,9 +33,11 @@
    const char* wifi_ssid = "your_wifi_ssid";
    const char* wifi_password = "your_wifi_password";
    const char* mqtt_broker = "your_mqtt_broker";
-   const char* mqtt_username = "your_mqtt_username";
+   char mqtt_username[64] = "";  // Web 应用程序的用户名；留空则在启动时生成一个
    const char* mqtt_password = "your_mqtt_password";
    ```
+
+   broker.emqx.io 为每个用户名提供独立的主题空间，因此请将 `mqtt_username` 设置为与 Web 应用程序（其 `MQTT_USERNAME`）相同的用户名。请使用一个唯一且难以猜测的用户名（例如一个较长的随机字符串）。如果 `mqtt_username` 为空，ESP32 启动时会生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`），并在串口监视器中打印出来。
 
 5. **将 DS18B20 传感器连接到 ESP32**：
    将 DS18B20 传感器连接到您的 ESP32：
@@ -48,4 +50,4 @@
    将 ESP32 连接到您的计算机，在 Arduino IDE 中选择正确的板和端口，然后上传代码。
 
 7. **监控温度数据**：
-   代码上传后，ESP32 将开始向 MQTT 代理发送温度数据。
+   代码上传后，ESP32 将开始向 MQTT 代理发送温度数据。如需在 MQTTX 或其他客户端中查看数据，请在该客户端中使用 ESP32 在串口监视器中打印出的用户名。

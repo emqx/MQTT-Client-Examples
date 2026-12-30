@@ -31,13 +31,15 @@ This Flask-based web application displays temperature data sent from an ESP32 de
    Modify the MQTT configuration settings in `app.py`:
    - `MQTT_BROKER_URL`
    - `MQTT_BROKER_PORT`
-   - `MQTT_USERNAME`
+   - `MQTT_USERNAME` (or set the `MQTT_USERNAME` environment variable)
    - `MQTT_PASSWORD`
    - `MQTT_CLIENT_ID`
 
+   broker.emqx.io gives each username its own topic space, so use the same username as the ESP32 (its `mqtt_username`). Use a unique, hard-to-guess username, for example a long random string. If `MQTT_USERNAME` is not set, the application generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it.
+
 5. **Run the Application:**
    ```
-   python app.py
+   MQTT_USERNAME=<your-username> python app.py
    ```
    Access the web interface at `http://localhost:8080`.
 
@@ -56,12 +58,17 @@ This Flask-based web application displays temperature data sent from an ESP32 de
    flyctl launch
    ```
 
-4. **Deploy the App:**
+4. **Set the Username:**
+   ```
+   flyctl secrets set MQTT_USERNAME=<your-username>
+   ```
+
+5. **Deploy the App:**
    ```
    flyctl deploy
    ```
 
-5. **Verify Deployment:**
+6. **Verify Deployment:**
    ```
    flyctl status
    ```

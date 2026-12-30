@@ -12,7 +12,9 @@ const char *password = "WIFI_PASSWORD";   // Replace with your WiFi password
 // MQTT Broker configuration
 const char *mqtt_broker = "broker.emqx.io";
 const char *mqtt_topic = "emqx/esp32/telemetry";
-const char *mqtt_username = "emqx";
+// broker.emqx.io gives each username its own topic space. Set the same username as the
+// web app (MQTT_USERNAME), or leave it empty to generate a random one at boot.
+char mqtt_username[64] = "";
 const char *mqtt_password = "public";
 const int mqtt_port = 8883;
 
@@ -97,6 +99,11 @@ void publishTemperature(float temperature);
 void setup() {
     Serial.begin(115200);
     connectToWiFi();
+    if (mqtt_username[0] == '\0') {
+        snprintf(mqtt_username, sizeof(mqtt_username), "emqx-%08lx%08lx",
+                 (unsigned long) esp_random(), (unsigned long) esp_random());
+    }
+    Serial.printf("Username: %s\n", mqtt_username);
     connectToMQTT();
     initializeSensors();
 }
