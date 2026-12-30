@@ -21,6 +21,16 @@ go get golang.org/x/net/proxy
 go run main.go -protocol mqtt -port 1883 
 ``` 
 
+The example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. broker.emqx.io gives each username its own topic space: to exchange messages with the example from another client, such as MQTTX, use the printed username in that client.
+
+To run the subscriber and the publisher as separate programs, pass the username printed by the first one to the second one:
+
+```shell script
+go run main.go -action sub
+# in another terminal
+go run main.go -action pub -username <printed username>
+```
+
 ## Params
 
 ```shell script
@@ -38,7 +48,7 @@ usage: go run main.go
           -qos int
                 MQTT QOS
           -username string
-                username (default "emqx")
+                username (default: a random "emqx-" + 16 hex characters)
           -password string
                 password (default "public")
           -tls

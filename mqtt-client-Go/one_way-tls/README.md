@@ -26,3 +26,5 @@ go run main.go -host broker.emqx.io -port 8883
 # self-signed server cert
 go run main.go -host 127.0.0.1 -port 8883 --cafile ./server/server-ca.crt
 ```
+
+The example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. broker.emqx.io gives each username its own topic space: to exchange messages with the example from another client, such as MQTTX, use the printed username in that client.

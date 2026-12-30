@@ -1,8 +1,10 @@
 package main
 
 import (
+	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/hex"
 	"flag"
 	"fmt"
 	"log"
@@ -28,11 +30,14 @@ func main() {
 	host := flag.String("host", "broker.emqx.io", "server hostname or IP")
 	port := flag.Int("port", 8883, "server port")
 	topic := flag.String("topic", "emqx/golang-mqtt", "publish/subscribe topic")
-	username := flag.String("username", "emqx", "username")
+	// broker.emqx.io gives each username its own topic space.
+	// Use this username in every client that should exchange messages with this one.
+	username := flag.String("username", randomUsername(), "username")
 	password := flag.String("password", "public", "password")
 	cafile := flag.String("cafile", "",
 		"path to a file containing trusted CA certificates to enable encrypted communication.")
 	flag.Parse()
+	log.Println("Username:", *username)
 
 	config := ConConfig{
 		Broker:   fmt.Sprintf("tls://%s:%d", *host, *port),
@@ -51,6 +56,12 @@ func main() {
 	log.Println("Disconnected from MQTT broker")
 	go subscribe(client, &config)
 	publish(client, &config)
+}
+
+func randomUsername() string {
+	b := make([]byte, 8)
+	rand.Read(b)
+	return "emqx-" + hex.EncodeToString(b)
 }
 
 func publish(client mqtt.Client, config *ConConfig) {
