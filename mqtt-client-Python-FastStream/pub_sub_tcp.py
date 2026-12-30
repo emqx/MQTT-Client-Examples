@@ -1,3 +1,4 @@
+import secrets
 from uuid import uuid4
 
 from faststream import FastStream
@@ -8,8 +9,12 @@ BROKER = "broker.emqx.io"
 PORT = 1883
 TOPIC = "python-faststream/tcp"
 CLIENT_ID = f"python-faststream-tcp-{uuid4().hex[:8]}"
-USERNAME = "emqx"
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
 PASSWORD = "public"
+
+print(f"Username: {USERNAME}")
 
 security = SASLPlaintext(username=USERNAME, password=PASSWORD)
 broker = MQTTBroker(
