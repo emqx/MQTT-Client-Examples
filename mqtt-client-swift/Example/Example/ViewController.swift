@@ -16,6 +16,9 @@ class ViewController: UIViewController {
     //OR
     //TEST Broker
     let defaultHost = "broker-cn.emqx.io"
+    // broker.emqx.io gives each username its own topic space.
+    // Use this username in every client that should exchange messages with this one.
+    static let defaultUsername = String(format: "emqx-%016llx", UInt64.random(in: .min ... .max))
     
     var mqtt5: CocoaMQTT5?
     var mqtt: CocoaMQTT?
@@ -65,6 +68,7 @@ class ViewController: UIViewController {
         mqttSettingList()
 
         print("welcome to MQTT \(String(describing: mqttVesion))  \(String(describing: animal))")
+        print("Username: \(ViewController.defaultUsername)")
 
     }
     
@@ -89,7 +93,7 @@ class ViewController: UIViewController {
             let clientID = "CocoaMQTT-\(animal!)-" + String(ProcessInfo().processIdentifier)
             mqtt = CocoaMQTT(clientID: clientID, host: defaultHost, port: 1883)
             mqtt!.logLevel = .debug
-            mqtt!.username = ""
+            mqtt!.username = ViewController.defaultUsername
             mqtt!.password = ""
             mqtt!.willMessage = CocoaMQTTMessage(topic: "/will", string: "dieout")
             mqtt!.keepAlive = 60
@@ -108,7 +112,7 @@ class ViewController: UIViewController {
             connectProperties.maximumPacketSize = 500
 
             mqtt5!.connectProperties = connectProperties
-            mqtt5!.username = ""
+            mqtt5!.username = ViewController.defaultUsername
             mqtt5!.password = ""
 
             let lastWillMessage = CocoaMQTT5Message(topic: "/chat/room/animals/client/Sheep", string: "dieout")
@@ -133,7 +137,7 @@ class ViewController: UIViewController {
 
             let clientID = "CocoaMQTT-\(animal!)-" + String(ProcessInfo().processIdentifier)
             mqtt = CocoaMQTT(clientID: clientID, host: defaultHost, port: 8883)
-            mqtt!.username = ""
+            mqtt!.username = ViewController.defaultUsername
             mqtt!.password = ""
             mqtt!.willMessage = CocoaMQTTMessage(topic: "/will", string: "dieout")
             mqtt!.keepAlive = 60
@@ -153,7 +157,7 @@ class ViewController: UIViewController {
 
             mqtt5!.connectProperties = connectProperties
 
-            mqtt5!.username = ""
+            mqtt5!.username = ViewController.defaultUsername
             mqtt5!.password = ""
             mqtt5!.willMessage = CocoaMQTT5Message(topic: "/will", string: "dieout")
             mqtt5!.keepAlive = 60
@@ -170,7 +174,7 @@ class ViewController: UIViewController {
 
             let clientID = "CocoaMQTT-\(animal!)-" + String(ProcessInfo().processIdentifier)
             mqtt = CocoaMQTT(clientID: clientID, host: defaultHost, port: 8883)
-            mqtt!.username = ""
+            mqtt!.username = ViewController.defaultUsername
             mqtt!.password = ""
             mqtt!.willMessage = CocoaMQTTMessage(topic: "/will", string: "dieout")
             mqtt!.keepAlive = 60
@@ -198,7 +202,7 @@ class ViewController: UIViewController {
 
             mqtt5!.connectProperties = connectProperties
 
-            mqtt5!.username = ""
+            mqtt5!.username = ViewController.defaultUsername
             mqtt5!.password = ""
             mqtt5!.willMessage = CocoaMQTT5Message(topic: "/will", string: "dieout")
             mqtt5!.keepAlive = 60
@@ -222,7 +226,7 @@ class ViewController: UIViewController {
             let clientID = "CocoaMQTT-\(animal!)-" + String(ProcessInfo().processIdentifier)
             let websocket = CocoaMQTTWebSocket(uri: "/mqtt")
             mqtt = CocoaMQTT(clientID: clientID, host: defaultHost, port: 8083, socket: websocket)
-            mqtt!.username = ""
+            mqtt!.username = ViewController.defaultUsername
             mqtt!.password = ""
             mqtt!.willMessage = CocoaMQTTMessage(topic: "/will", string: "dieout")
             mqtt!.keepAlive = 60
@@ -242,7 +246,7 @@ class ViewController: UIViewController {
 
             mqtt5!.connectProperties = connectProperties
 
-            mqtt5!.username = ""
+            mqtt5!.username = ViewController.defaultUsername
             mqtt5!.password = ""
 
             let lastWillMessage = CocoaMQTT5Message(topic: "/will", string: "dieout")
@@ -266,7 +270,7 @@ class ViewController: UIViewController {
             let websocket = CocoaMQTTWebSocket(uri: "/mqtt")
             mqtt = CocoaMQTT(clientID: clientID, host: defaultHost, port: 8084, socket: websocket)
             mqtt!.enableSSL = true
-            mqtt!.username = ""
+            mqtt!.username = ViewController.defaultUsername
             mqtt!.password = ""
             mqtt!.willMessage = CocoaMQTTMessage(topic: "/will", string: "dieout")
             mqtt!.keepAlive = 60
@@ -287,7 +291,7 @@ class ViewController: UIViewController {
             mqtt5!.connectProperties = connectProperties
 
             mqtt5!.enableSSL = true
-            mqtt5!.username = ""
+            mqtt5!.username = ViewController.defaultUsername
             mqtt5!.password = ""
             mqtt5!.willMessage = CocoaMQTT5Message(topic: "/will", string: "dieout")
             mqtt5!.keepAlive = 60

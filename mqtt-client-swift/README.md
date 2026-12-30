@@ -207,6 +207,8 @@ $ pod install
 
 Then, open the `Example.xcworkspace/` by Xcode and start it!
 
+The Example App connects to the public EMQX broker. It generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. The public broker gives each username its own topic space: to exchange messages with the app from another client, such as MQTTX, use the printed username in that client. To chat between two devices, set `defaultUsername` in `Example/Example/ViewController.swift` to the same value on both.
+
 
 ## Dependencies
 
