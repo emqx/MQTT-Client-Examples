@@ -9,11 +9,15 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {IClientSubscribeOptions} from 'mqtt-browser';
 import {Subscription} from 'rxjs';
 
+// 8 random bytes as 16 hex digits.
+const randomHex = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),
+  (b) => b.toString(16).padStart(2, '0')).join('');
+
 // broker.emqx.io gives each username its own topic space.
 // Use this username in every client that should exchange messages with this one.
-export const username = 'emqx-' + Array.from(crypto.getRandomValues(new Uint8Array(8)),
-  (b) => b.toString(16).padStart(2, '0')).join('');
+export const username = 'emqx-' + randomHex();
 console.log(`Username: ${username}`);
+export const clientId = 'mqttx_' + randomHex();
 
 @Component({
   selector: 'app-root',
@@ -34,7 +38,7 @@ export class AppComponent {
     connectTimeout: 4000, // Timeout
     reconnectPeriod: 4000, // Reconnection interval
     // Authentication information
-    clientId: 'mqttx_597046f4',
+    clientId,
     username,
     password: 'emqx_test',
     protocol: 'ws',

@@ -38,14 +38,16 @@
      * WebSocket port: 8083
      * WebSocket over TLS/SSL port: 8084
      */
-    const clientId = 'mqttjs_' + Math.random().toString(16).substring(2, 8)
-    // broker.emqx.io gives each username its own topic space.
-    // Use this username in every client that should exchange messages with this one.
-    const username =
-      'emqx-' +
+    // 8 random bytes as 16 hex digits.
+    const randomHex = () =>
       Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
         b.toString(16).padStart(2, '0')
       ).join('')
+
+    const clientId = 'mqttjs_' + randomHex()
+    // broker.emqx.io gives each username its own topic space.
+    // Use this username in every client that should exchange messages with this one.
+    const username = 'emqx-' + randomHex()
     console.log(`Username: ${username}`)
 
     /**

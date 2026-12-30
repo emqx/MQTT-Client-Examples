@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
-import { AppComponent, username } from './app.component';
+import { AppComponent, clientId, username } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
@@ -19,7 +19,7 @@ export const connection: IMqttServiceOptions = {
   connectTimeout: 4000, // Timeout
   reconnectPeriod: 4000, // Reconnection interval
   // Authentication information
-  clientId: 'mqttx_597046f4',
+  clientId,
   username,
   password: 'emqx_test',
   protocol: 'ws',

@@ -8,7 +8,6 @@ import android.widget.RadioButton
 import android.widget.Toast
 import org.eclipse.paho.client.mqttv3.IMqttActionListener
 import org.eclipse.paho.client.mqttv3.IMqttToken
-import org.eclipse.paho.client.mqttv3.MqttAsyncClient
 import java.security.SecureRandom
 import java.util.Locale
 
@@ -28,7 +27,7 @@ class ConnectionFragment : BaseFragment() {
         mHost.setText("broker.emqx.io")
         mPort = view.findViewById(R.id.port)
         mClientId = view.findViewById(R.id.clientid)
-        mClientId.setText(MqttAsyncClient.generateClientId())
+        mClientId.setText(String.format(Locale.ROOT, "emqx_android_%016x", SecureRandom().nextLong()))
         mUsername = view.findViewById(R.id.username)
         mUsername.setText(USERNAME)
         Log.d("ConnectionFragment", "Username: $USERNAME")

@@ -155,10 +155,13 @@
 <script>
 import mqtt from 'mqtt'
 
+// 8 random bytes as 16 hex digits.
+const randomHex = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')
+
 // broker.emqx.io gives each username its own topic space.
 // Use this username in every client that should exchange messages with this one.
-const username =
-  'emqx-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')
+const username = 'emqx-' + randomHex()
 console.log(`Username: ${username}`)
 
 export default {
@@ -176,11 +179,7 @@ export default {
         clean: true,
         connectTimeout: 30 * 1000, // ms
         reconnectPeriod: 4000, // ms
-        clientId:
-          'emqx_vue_' +
-          Math.random()
-            .toString(16)
-            .substring(2, 8),
+        clientId: 'emqx_vue_' + randomHex(),
         // auth
         username,
         password: 'emqx_test',

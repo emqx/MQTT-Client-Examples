@@ -6,13 +6,15 @@ import { reactive, ref } from "vue";
 // https://github.com/mqttjs/MQTT.js#qos
 const qosList = [0, 1, 2];
 
-// broker.emqx.io gives each username its own topic space.
-// Use this username in every client that should exchange messages with this one.
-const username =
-  "emqx-" +
+// 8 random bytes as 16 hex digits.
+const randomHex = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
     b.toString(16).padStart(2, "0")
   ).join("");
+
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username = "emqx-" + randomHex();
 console.log(`Username: ${username}`);
 
 /**
@@ -28,7 +30,7 @@ const connection = reactive({
   host: "broker.emqx.io",
   // ws -> 8083; wss -> 8084
   port: 8083,
-  clientId: "emqx_vue3_" + Math.random().toString(16).substring(2, 8),
+  clientId: "emqx_vue3_" + randomHex(),
   /**
    * By default, EMQX allows clients to connect without authentication.
    * https://docs.emqx.com/en/enterprise/v4.4/advanced/auth.html#anonymous-login

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
-import { AppComponent, username } from './app.component';
+import { AppComponent, clientId, username } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { IMqttServiceOptions, MqttModule } from 'ngx-mqtt';
@@ -20,7 +20,7 @@ export const connection: IMqttServiceOptions = {
   connectTimeout: 4000, // 超时时间
   reconnectPeriod: 4000, // 重连时间间隔
   // 认证信息
-  clientId: 'mqttx_597046f4',
+  clientId,
   username,
   password: 'emqx_test',
   protocol: 'ws',
