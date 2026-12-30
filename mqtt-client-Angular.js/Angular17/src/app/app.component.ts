@@ -9,6 +9,16 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {IClientSubscribeOptions} from 'mqtt-browser';
 import {Subscription} from 'rxjs';
 
+// 8 个随机字节，转为 16 位十六进制字符串。
+const randomHex = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),
+  (b) => b.toString(16).padStart(2, '0')).join('');
+
+// broker.emqx.io 为每个用户名提供独立的主题空间。
+// 需要与本客户端互通消息的其他客户端，请使用同一个用户名。
+export const username = 'emqx-' + randomHex();
+console.log(`Username: ${username}`);
+export const clientId = 'mqttx_' + randomHex();
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -28,8 +38,8 @@ export class AppComponent {
     connectTimeout: 4000, // 超时时间
     reconnectPeriod: 4000, // 重连时间间隔
     // 认证信息
-    clientId: 'mqttx_597046f4',
-    username: 'emqx_test',
+    clientId,
+    username,
     password: 'emqx_test',
     protocol: 'ws',
   }

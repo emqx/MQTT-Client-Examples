@@ -2,10 +2,24 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:flutter/services.dart';
 import 'dart:io';
+import 'dart:math';
+
+final Random _random = Random.secure();
+
+// 8 random bytes as 16 hex digits.
+String _randomHex() => List.generate(
+  8,
+  (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+).join();
+
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+final String mqttUsername = 'emqx-${_randomHex()}';
+final String mqttClientId = 'flutter_client_${_randomHex()}';
 
 Future<MqttClient> connect() async {
   MqttServerClient client =
-      MqttServerClient.withPort('broker.emqx.io', 'flutter_client', 1883);
+      MqttServerClient.withPort('broker.emqx.io', mqttClientId, 1883);
   client.logging(on: true);
   client.onConnected = onConnected;
   client.onDisconnected = onDisconnected;
@@ -15,8 +29,8 @@ Future<MqttClient> connect() async {
   client.pongCallback = pong;
 
   final connMess = MqttConnectMessage()
-      .withClientIdentifier("flutter_client")
-      .authenticateAs("test", "test")
+      .withClientIdentifier(mqttClientId)
+      .authenticateAs(mqttUsername, "test")
       .keepAliveFor(60)
       .withWillTopic('willtopic')
       .withWillMessage('My Will message')
@@ -38,6 +52,7 @@ Future<MqttClient> connect() async {
   // client.securityContext = context;
 
   try {
+    print('Username: $mqttUsername');
     print('Connecting');
     await client.connect();
   } catch (e) {

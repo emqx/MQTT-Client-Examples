@@ -18,14 +18,21 @@ init({
   enableCache: true,
   sync : {}
 });
+// 16 random hex digits.
+const randomHex = () =>
+  Array.from({length: 16}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username = 'emqx-' + randomHex();
+console.log(`Username: ${username}`);
 const options = {
   host: 'broker.emqx.io',
   port: 8083,
-  path: '/testTopic',
-  id: 'id_' + parseInt(Math.random()*100000)
+  path: '/mqtt',
+  id: 'id_' + randomHex()
 };
 // Create client instance
-client = new Paho.MQTT.Client(options.host, options.port, options.path);
+client = new Paho.MQTT.Client(options.host, options.port, options.path, options.id);
 
 class App extends Component {
   constructor(props){
@@ -57,6 +64,7 @@ class App extends Component {
       { status: 'isFetching' },
       () => {
         client.connect({
+          userName: username,
           onSuccess: this.onConnect,
           useSSL: false,
           timeout: 3,
@@ -136,7 +144,7 @@ class App extends Component {
             color: this.state.status === 'connected' ? 'green' : 'black'
           }}
         >
-          ClientID: {options.id}
+          ClientID: {options.id}{'\n'}Username: {username}
         </Text>
         {
           this.state.status === 'connected' ?

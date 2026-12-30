@@ -38,7 +38,17 @@
      * WebSocket port: 8083
      * WebSocket over TLS/SSL port: 8084
      */
-    const clientId = 'mqttjs_' + Math.random().toString(16).substring(2, 8)
+    // 8 random bytes as 16 hex digits.
+    const randomHex = () =>
+      Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
+        b.toString(16).padStart(2, '0')
+      ).join('')
+
+    const clientId = 'mqttjs_' + randomHex()
+    // broker.emqx.io gives each username its own topic space.
+    // Use this username in every client that should exchange messages with this one.
+    const username = 'emqx-' + randomHex()
+    console.log(`Username: ${username}`)
 
     /**
      * choose which protocol to use for connection here
@@ -61,7 +71,7 @@
        * By default, EMQX allows clients to connect without authentication.
        * https://docs.emqx.com/en/enterprise/v4.4/advanced/auth.html#anonymous-login
        */
-      username: 'emqx_test',
+      username,
       password: 'emqx_test',
       reconnectPeriod: 1000,
       // for more options and details, please refer to https://github.com/mqttjs/MQTT.js#mqttclientstreambuilder-options

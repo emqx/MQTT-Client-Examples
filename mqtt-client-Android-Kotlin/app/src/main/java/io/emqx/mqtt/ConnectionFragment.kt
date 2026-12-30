@@ -8,7 +8,8 @@ import android.widget.RadioButton
 import android.widget.Toast
 import org.eclipse.paho.client.mqttv3.IMqttActionListener
 import org.eclipse.paho.client.mqttv3.IMqttToken
-import org.eclipse.paho.client.mqttv3.MqttAsyncClient
+import java.security.SecureRandom
+import java.util.Locale
 
 class ConnectionFragment : BaseFragment() {
     private lateinit var mHost: EditText
@@ -26,8 +27,10 @@ class ConnectionFragment : BaseFragment() {
         mHost.setText("broker.emqx.io")
         mPort = view.findViewById(R.id.port)
         mClientId = view.findViewById(R.id.clientid)
-        mClientId.setText(MqttAsyncClient.generateClientId())
+        mClientId.setText(String.format(Locale.ROOT, "emqx_android_%016x", SecureRandom().nextLong()))
         mUsername = view.findViewById(R.id.username)
+        mUsername.setText(USERNAME)
+        Log.d("ConnectionFragment", "Username: $USERNAME")
         mPassword = view.findViewById(R.id.password)
         mTlsButton = view.findViewById(R.id.tls_true)
         mButton = view.findViewById(R.id.btn_connect)
@@ -77,6 +80,10 @@ class ConnectionFragment : BaseFragment() {
     }
 
     companion object {
+        // broker.emqx.io gives each username its own topic space.
+        // Use this username in every client that should exchange messages with this one.
+        private val USERNAME = String.format(Locale.ROOT, "emqx-%016x", SecureRandom().nextLong())
+
         fun newInstance(): ConnectionFragment {
             return ConnectionFragment()
         }

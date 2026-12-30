@@ -9,20 +9,31 @@ import { Card, Button, Form, Input, Row, Col, Select } from 'antd'
  * WebSocket over TLS/SSL port: 8084
  */
 
+// 8 random bytes as 16 hex digits.
+const randomHex = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('')
+
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username = 'emqx-' + randomHex()
+console.log(`Username: ${username}`)
+
 const Connection = ({ connect, disconnect, connectBtn }) => {
   const [form] = Form.useForm()
   const initialConnectionOptions = {
     // ws or wss
     protocol: 'ws',
     host: 'broker.emqx.io',
-    clientId: 'emqx_react_' + Math.random().toString(16).substring(2, 8),
+    clientId: 'emqx_react_' + randomHex(),
     // ws -> 8083; wss -> 8084
     port: 8083,
     /**
      * By default, EMQX allows clients to connect without authentication.
      * https://docs.emqx.com/en/enterprise/v4.4/advanced/auth.html#anonymous-login
      */
-    username: 'emqx_test',
+    username,
     password: 'emqx_test',
   }
 

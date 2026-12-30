@@ -26,6 +26,18 @@ const options = {
   // for more options, please refer to https://github.com/mqttjs/MQTT.js#mqttclientstreambuilder-options
 }
 
+// 8 random bytes as 16 hex digits.
+const randomHex = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('')
+
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const defaultUsername = 'emqx-' + randomHex()
+console.log(`Username: ${defaultUsername}`)
+connection.username.value = defaultUsername
+
 const protocolSelect = document.getElementById('protocol-select')
 const connectBtn = document.getElementById('connect-btn')
 const disconnectBtn = document.getElementById('disconnect-btn')
@@ -109,9 +121,7 @@ function onConnect() {
     connectUrl = connectUrl + path.value
   }
 
-  options.clientId =
-    clientId.value ||
-    `emqx_electron_${Math.random().toString(16).substring(2, 10)}`
+  options.clientId = clientId.value || `emqx_electron_${randomHex()}`
 
   /**
    * By default, EMQX allows clients to connect without authentication.
