@@ -2,6 +2,8 @@
 
 This demo is just for you to learn how to connect to [EMQX Public MQTT Broker](https://www.emqx.com/en/mqtt/public-mqtt5-broker) in React using MQTT.js.
 
+The demo generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start, shows it in the connection form and prints it in the browser console. broker.emqx.io gives each username its own topic space: to exchange messages with the demo from another client, such as MQTTX, use the same username in that client.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Prerequisites

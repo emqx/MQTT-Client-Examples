@@ -9,6 +9,15 @@ import { Card, Button, Form, Input, Row, Col, Select } from 'antd'
  * WebSocket over TLS/SSL port: 8084
  */
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username =
+  'emqx-' +
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('')
+console.log(`Username: ${username}`)
+
 class Connection extends React.Component {
   constructor(props) {
     super(props)
@@ -24,7 +33,7 @@ class Connection extends React.Component {
          * By default, EMQX allows clients to connect without authentication.
          * https://docs.emqx.com/en/enterprise/v4.4/advanced/auth.html#anonymous-login
          */
-        username: 'emqx_test',
+        username,
         password: 'emqx_test',
       },
     }
