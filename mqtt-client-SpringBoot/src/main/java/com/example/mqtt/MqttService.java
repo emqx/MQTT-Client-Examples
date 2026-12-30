@@ -5,6 +5,8 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+
 @Service
 public class MqttService implements MqttCallback {
 
@@ -16,13 +18,19 @@ public class MqttService implements MqttCallback {
     @Value("${mqtt.client-id}")
     private String clientId;
 
-    @Value("${mqtt.username}")
+    @Value("${mqtt.username:}")
     private String username;
 
     @Value("${mqtt.password}")
     private String password;
 
     public void connect() throws MqttException {
+        if (username.isEmpty()) {
+            // broker.emqx.io gives each username its own topic space.
+            // Use this username in every client that should exchange messages with this one.
+            username = String.format("emqx-%016x", new SecureRandom().nextLong());
+        }
+        System.out.println("Username: " + username);
         client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
         client.setCallback(this);
 
