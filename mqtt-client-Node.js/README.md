@@ -43,3 +43,5 @@ For a two-way TLS connection, use the index-tls-two-way.js file:
 ```bash
 node index-tls-two-way.js
 ```
+
+The example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. broker.emqx.io gives each username its own topic space: to exchange messages with the example from another client, such as MQTTX, use the printed username in that client.
