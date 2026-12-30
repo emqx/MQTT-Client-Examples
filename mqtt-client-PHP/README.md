@@ -22,6 +22,8 @@ composer require php-mqtt/client
 php pubsub_tcp.php
 ```
 
+The example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. broker.emqx.io gives each username its own topic space: to exchange messages with the example from another client, such as MQTTX, use the printed username in that client.
+
 ## Reference
 
 [How to use MQTT in PHP](https://www.emqx.com/en/blog/how-to-use-mqtt-in-php)

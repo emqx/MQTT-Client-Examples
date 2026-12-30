@@ -8,7 +8,10 @@ use \PhpMqtt\Client\ConnectionSettings;
 $server   = 'broker.emqx.io';
 $port     = 1883;
 $clientId = rand(5, 15);
-$username = 'emqx_user';
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+$username = 'emqx-' . bin2hex(random_bytes(8));
+printf("Username: %s\n", $username);
 $password = 'public';
 $clean_session = false;
 $mqtt_version = MqttClient::MQTT_3_1_1;
