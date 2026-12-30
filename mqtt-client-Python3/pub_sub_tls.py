@@ -3,6 +3,7 @@
 import json
 import logging
 import random
+import secrets
 import time
 
 from paho.mqtt import client as mqtt_client
@@ -12,7 +13,9 @@ PORT = 8883
 TOPIC = "python-mqtt/tls"
 # generate client ID with pub prefix randomly
 CLIENT_ID = f'python-mqtt-tls-pub-sub-{random.randint(0, 1000)}'
-USERNAME = 'emqx'
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+USERNAME = f'emqx-{secrets.token_hex(8)}'
 PASSWORD = 'public'
 
 FIRST_RECONNECT_DELAY = 1
@@ -91,6 +94,7 @@ def publish(client):
 
 
 def run():
+    print(f'Username: {USERNAME}')
     logging.basicConfig(format='%(asctime)s - %(levelname)s: %(message)s',
                         level=logging.DEBUG)
     client = connect_mqtt()

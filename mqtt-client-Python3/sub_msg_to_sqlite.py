@@ -2,7 +2,9 @@
 
 import datetime
 import json
+import os
 import random
+import secrets
 import sqlite3 as db
 # import duckdb as db
 
@@ -13,7 +15,9 @@ PORT = 8883
 TOPIC = "python-mqtt/tls"
 # generate client ID with pub prefix randomly
 CLIENT_ID = f'python-mqtt-tls-sub-{random.randint(0, 1000)}'
-USERNAME = 'emqx'
+# broker.emqx.io gives each username its own topic space. Use this username in every
+# client that should exchange messages with this one (set MQTT_USERNAME to reuse one).
+USERNAME = os.environ.get('MQTT_USERNAME') or f'emqx-{secrets.token_hex(8)}'
 PASSWORD = 'public'
 CA_CERTS = './broker.emqx.io-ca.crt'
 
@@ -93,6 +97,7 @@ def connect_mqtt():
 
 
 def run():
+    print(f'Username: {USERNAME}')
     db_init()
     client = connect_mqtt()
     client.loop_forever()
