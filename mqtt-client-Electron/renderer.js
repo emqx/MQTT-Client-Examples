@@ -26,6 +26,16 @@ const options = {
   // for more options, please refer to https://github.com/mqttjs/MQTT.js#mqttclientstreambuilder-options
 }
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const defaultUsername =
+  'emqx-' +
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('')
+console.log(`Username: ${defaultUsername}`)
+connection.username.value = defaultUsername
+
 const protocolSelect = document.getElementById('protocol-select')
 const connectBtn = document.getElementById('connect-btn')
 const disconnectBtn = document.getElementById('disconnect-btn')
