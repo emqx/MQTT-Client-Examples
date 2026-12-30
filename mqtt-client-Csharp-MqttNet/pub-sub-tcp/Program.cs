@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Security.Cryptography;
+using System.Text;
 using MQTTnet;
 using MQTTnet.Client;
 using MQTTnet.Protocol;
@@ -11,7 +12,10 @@ class Program
         int port = 1883;
         string clientId = Guid.NewGuid().ToString();
         string topic = "csharp/mqtt";
-        string username = "emqx";
+        // broker.emqx.io gives each username its own topic space.
+        // Use this username in every client that should exchange messages with this one.
+        string username = "emqx-" + RandomNumberGenerator.GetHexString(16, true);
+        Console.WriteLine($"Username: {username}");
         string password = "public";
 
         // Create a MQTT client factory

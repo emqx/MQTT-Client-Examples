@@ -4,6 +4,8 @@
 
 In this example we provide sample code for **TCP & TLS over TCP** connection to the [EMQ](https://www.emqx.com/en)  free public [MQTT Broker](https://www.emqx.com/en/mqtt/public-mqtt5-broker).
 
+The examples generate a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and print it. broker.emqx.io gives each username its own topic space: to exchange messages with an example from another client, such as MQTTX, use the printed username in that client.
+
 [EMQ](https://www.emqx.com/en) is an open-source IoT data infrastructure software provider in the 5G Era. [EMQ](https://www.emqx.com/en) delivers the world's leading open-source **MQTT** message broker and stream processing database, provides a one-stop solution for real-time IoT data movement, stream processing, and data analytics.
 
 [MQTTnet](https://github.com/dotnet/MQTTnet) is a high performance .NET library for **MQTT** based communication. It provides a **MQTT** client and a **MQTT** server (broker). The implementation is based on the documentation from http://mqtt.org/.
