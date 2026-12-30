@@ -60,7 +60,7 @@ nng_mqtt_msg_set_packet_type(msg, NNG_MQTT_CONNECT);
 nng_mqtt_msg_set_connect_keep_alive(msg, 60);
 nng_mqtt_msg_set_connect_clean_session(msg, true);
 nng_mqtt_msg_set_connect_proto_version(msg, opts->version);
-nng_mqtt_msg_set_connect_user_name(msg, "admin");
+nng_mqtt_msg_set_connect_user_name(msg, opts->username);
 nng_mqtt_msg_set_connect_password(msg, "public");
 ```
 
@@ -206,7 +206,7 @@ mqtt_async:
                     [default: mqtt-tcp://127.0.0.1:1883]
     -n, --parallel  <number of works> (default: 32)
     -v, --version   <mqtt version> (default: 4)
-    -u, --username  <username>
+    -u, --username  <username> (default: random emqx-<16 hex characters>)
     -P, --password  <password>
     --sqlite        enable sqlite cache (default: false)
     -s, --secure    enable ssl/tls mode (default: disable)
@@ -215,6 +215,8 @@ mqtt_async:
     --key           <key file path>
     --pey_pass      <key password>
 ```
+
+Without `-u`, the example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` and prints it. broker.emqx.io gives each username its own topic space: to exchange messages with the example from another client, such as MQTTX, use the printed username in that client.
 
 ```shell
 # connect broker via tcp
