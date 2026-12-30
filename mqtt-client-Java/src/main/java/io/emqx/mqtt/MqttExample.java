@@ -3,6 +3,7 @@ package io.emqx.mqtt;
 import org.eclipse.paho.client.mqttv3.*;
 
 import java.io.IOException;
+import java.security.SecureRandom;
 
 public class MqttExample implements MqttCallback {
 
@@ -14,7 +15,9 @@ public class MqttExample implements MqttCallback {
         String message = "Hello MQTT";
         String clientId = MqttClient.generateClientId();
         boolean cleanSession = true;
-        String userName = "emqx";
+        // broker.emqx.io gives each username its own topic space.
+        // Use this username in every client that should exchange messages with this one.
+        String userName = String.format("emqx-%016x", new SecureRandom().nextLong());
         String password = "public";
         for (int i = 0; i < args.length; i++) {
             if (args[i].length() == 2 && args[i].startsWith("-")) {
@@ -74,6 +77,7 @@ public class MqttExample implements MqttCallback {
             return;
         }
 
+        System.out.println("Username: " + userName);
         MqttExample sample = new MqttExample(broker, clientId, cleanSession, userName, password);
         try {
             if (action.equals("publish")) {
@@ -176,7 +180,7 @@ public class MqttExample implements MqttCallback {
                         "-h Help information\n" +
                         "-b MQTT broker url [default: tcp://broker.emqx.io:1883]\n" +
                         "-a publish/subscribe action [default: publish]\n" +
-                        "-u Username [default: emqx]\n" +
+                        "-u Username [default: random emqx-<16 hex characters>]\n" +
                         "-z Password [default: public]\n" +
                         "-c Clean session [default: true]\n" +
                         "-t Publish/Subscribe topic [default: test/topic]\n" +
