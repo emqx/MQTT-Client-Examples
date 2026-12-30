@@ -40,6 +40,8 @@ Start the application:
 python flask_mqtt_app.py
 ```
 
+The application generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and logs it. broker.emqx.io gives each username its own topic space: to exchange messages with the application from another client, such as MQTTX, use the logged username in that client.
+
 ## Usage
 
 - The MQTT client subscribes to a specified topic and logs any received messages.

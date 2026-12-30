@@ -1,6 +1,7 @@
 import logging
 import os
 import random
+import secrets
 
 from flask import Flask
 from flask_mqtt import Mqtt
@@ -14,7 +15,9 @@ app = Flask(__name__)
 # MQTT Configuration
 app.config['MQTT_BROKER_URL'] = 'broker.emqx.io'  # MQTT Broker URL
 app.config['MQTT_BROKER_PORT'] = 1883  # MQTT Broker Port
-app.config['MQTT_USERNAME'] = 'emqx'  # MQTT Username
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+app.config['MQTT_USERNAME'] = f'emqx-{secrets.token_hex(8)}'  # MQTT Username
 app.config['MQTT_PASSWORD'] = 'public'  # MQTT Password
 app.config['MQTT_TOPIC'] = 'emqx/flask'  # MQTT Topic
 app.config['MQTT_KEEPALIVE'] = 60  # MQTT KeepAlive Interval
@@ -48,5 +51,6 @@ if __name__ == '__main__':
     debug = True
     if debug and os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
         # In debug mode, prevent multiple threads from starting the MQTT client
+        logging.info(f"Username: {app.config['MQTT_USERNAME']}")
         mqtt.init_app(app)
     app.run(debug=debug)
