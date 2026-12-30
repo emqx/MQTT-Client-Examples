@@ -49,12 +49,16 @@ nmake
 - Broker: **broker-cn.emqx.io**
 - TCP Port: **1883**
 - WebSocket Port: **8083**
+- Username: 随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`），由示例在启动时生成并打印
+
+broker.emqx.io 为每个用户名提供独立的主题空间：如需在其他客户端（例如 MQTTX）中与示例互通消息，请在该客户端中使用打印出的用户名。
 
 ### 导入依赖包
 
 ```c
 #include "stdlib.h"
 #include "string.h"
+#include "time.h"
 #include "unistd.h"
 #include "MQTTClient.h"
 ```
@@ -63,7 +67,6 @@ nmake
 
 ```c
 #define ADDRESS     "tcp://broker.emqx.io:1883"
-#define USERNAME    "emqx"
 #define PASSWORD    "public"
 #define CLIENTID    "c-client"
 #define QOS         0
@@ -104,10 +107,17 @@ int on_message(void *context, char *topicName, int topicLen, MQTTClient_message 
 ```c
 int rc;
 MQTTClient client;
+// broker.emqx.io 为每个用户名提供独立的主题空间。
+// 需要与本客户端互通消息的其他客户端，请使用同一个用户名。
+char username[22];
+srand((unsigned) time(NULL) ^ (unsigned) getpid());
+snprintf(username, sizeof(username), "emqx-%04x%04x%04x%04x",
+         rand() & 0xffff, rand() & 0xffff, rand() & 0xffff, rand() & 0xffff);
+printf("Username: %s\n", username);
 
 MQTTClient_create(&client, ADDRESS, CLIENTID, 0, NULL);
 MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
-conn_opts.username = USERNAME;
+conn_opts.username = username;
 conn_opts.password = PASSWORD;
 MQTTClient_setCallbacks(client, NULL, NULL, on_message, NULL);
 if ((rc = MQTTClient_connect(client, &conn_opts)) != MQTTCLIENT_SUCCESS) {
@@ -149,11 +159,11 @@ conn_opts.ssl = &ssl_opts;
 ```c
 #include "stdlib.h"
 #include "string.h"
+#include "time.h"
 #include "unistd.h"
 #include "MQTTClient.h"
 
 #define ADDRESS     "tcp://broker.emqx.io:1883"
-#define USERNAME    "emqx"
 #define PASSWORD    "public"
 #define CLIENTID    "c-client"
 #define QOS         0
@@ -183,10 +193,17 @@ int on_message(void *context, char *topicName, int topicLen, MQTTClient_message 
 int main(int argc, char *argv[]) {
     int rc;
     MQTTClient client;
+    // broker.emqx.io 为每个用户名提供独立的主题空间。
+    // 需要与本客户端互通消息的其他客户端，请使用同一个用户名。
+    char username[22];
+    srand((unsigned) time(NULL) ^ (unsigned) getpid());
+    snprintf(username, sizeof(username), "emqx-%04x%04x%04x%04x",
+             rand() & 0xffff, rand() & 0xffff, rand() & 0xffff, rand() & 0xffff);
+    printf("Username: %s\n", username);
 
     MQTTClient_create(&client, ADDRESS, CLIENTID, 0, NULL);
     MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
-    conn_opts.username = USERNAME;
+    conn_opts.username = username;
     conn_opts.password = PASSWORD;
     MQTTClient_setCallbacks(client, NULL, NULL, on_message, NULL);
     if ((rc = MQTTClient_connect(client, &conn_opts)) != MQTTCLIENT_SUCCESS) {

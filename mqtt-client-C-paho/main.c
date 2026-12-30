@@ -1,10 +1,10 @@
 #include "stdlib.h"
 #include "string.h"
+#include "time.h"
 #include "unistd.h"
 #include "MQTTClient.h"
 
 #define ADDRESS     "tcp://broker.emqx.io:1883"
-#define USERNAME    "emqx"
 #define PASSWORD    "public"
 #define CLIENTID    "c-client"
 #define QOS         0
@@ -34,10 +34,17 @@ int on_message(void *context, char *topicName, int topicLen, MQTTClient_message 
 int main(int argc, char *argv[]) {
     int rc;
     MQTTClient client;
+    // broker.emqx.io gives each username its own topic space.
+    // Use this username in every client that should exchange messages with this one.
+    char username[22];
+    srand((unsigned) time(NULL) ^ (unsigned) getpid());
+    snprintf(username, sizeof(username), "emqx-%04x%04x%04x%04x",
+             rand() & 0xffff, rand() & 0xffff, rand() & 0xffff, rand() & 0xffff);
+    printf("Username: %s\n", username);
 
     MQTTClient_create(&client, ADDRESS, CLIENTID, 0, NULL);
     MQTTClient_connectOptions conn_opts = MQTTClient_connectOptions_initializer;
-    conn_opts.username = USERNAME;
+    conn_opts.username = username;
     conn_opts.password = PASSWORD;
     MQTTClient_setCallbacks(client, NULL, NULL, on_message, NULL);
     if ((rc = MQTTClient_connect(client, &conn_opts)) != MQTTCLIENT_SUCCESS) {
