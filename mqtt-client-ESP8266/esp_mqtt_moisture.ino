@@ -9,7 +9,9 @@ const char *password = "qweqweqwe";  // Enter WiFi password
 // MQTT Broker
 const char *mqtt_broker = "broker.emqx.io";
 const char *topic = "esp8266/test";
-const char *mqtt_username = "emqx";
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+char mqtt_username[22];  // "emqx-" + 16 random hex characters, generated in setup()
 const char *mqtt_password = "public";
 const int mqtt_port = 1883;
 
@@ -30,6 +32,9 @@ void setup() {
         Serial.println("Connecting to WiFi..");
     }
     Serial.println("Connected to the WiFi network");
+    snprintf(mqtt_username, sizeof(mqtt_username), "emqx-%08lx%08lx",
+             (unsigned long) ESP.random(), (unsigned long) ESP.random());
+    Serial.printf("Username: %s\n", mqtt_username);
     //connecting to a mqtt broker
     client.setServer(mqtt_broker, mqtt_port);
     while (!client.connected()) {
