@@ -9,6 +9,12 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {IClientSubscribeOptions} from 'mqtt-browser';
 import {Subscription} from 'rxjs';
 
+// broker.emqx.io 为每个用户名提供独立的主题空间。
+// 需要与本客户端互通消息的其他客户端，请使用同一个用户名。
+export const username = 'emqx-' + Array.from(crypto.getRandomValues(new Uint8Array(8)),
+  (b) => b.toString(16).padStart(2, '0')).join('');
+console.log(`Username: ${username}`);
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -29,7 +35,7 @@ export class AppComponent {
     reconnectPeriod: 4000, // 重连时间间隔
     // 认证信息
     clientId: 'mqttx_597046f4',
-    username: 'emqx_test',
+    username,
     password: 'emqx_test',
     protocol: 'ws',
   }
