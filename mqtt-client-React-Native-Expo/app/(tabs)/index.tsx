@@ -11,9 +11,16 @@ import {
 } from "react-native";
 import mqtt from "mqtt";
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const defaultUsername =
+  "emqx-" +
+  Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+console.log(`Username: ${defaultUsername}`);
+
 export default function HomeScreen() {
   const [host, setHost] = useState("broker.emqx.io");
-  const [username, setUsername] = useState("emqx");
+  const [username, setUsername] = useState(defaultUsername);
   const [password, setPassword] = useState("test");
   const [connectBtnText, setConnectBtnText] = useState("Connect");
   const [subTopic, setSubTopic] = useState("/react_native");
