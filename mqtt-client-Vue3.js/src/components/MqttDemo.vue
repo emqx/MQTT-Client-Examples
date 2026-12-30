@@ -6,6 +6,15 @@ import { reactive, ref } from "vue";
 // https://github.com/mqttjs/MQTT.js#qos
 const qosList = [0, 1, 2];
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username =
+  "emqx-" +
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
+console.log(`Username: ${username}`);
+
 /**
  * this demo uses EMQX Public MQTT Broker (https://www.emqx.com/en/mqtt/public-mqtt5-broker), here are the details:
  *
@@ -24,7 +33,7 @@ const connection = reactive({
    * By default, EMQX allows clients to connect without authentication.
    * https://docs.emqx.com/en/enterprise/v4.4/advanced/auth.html#anonymous-login
    */
-  username: "emqx_test",
+  username,
   password: "emqx_test",
   clean: true,
   connectTimeout: 30 * 1000, // ms
