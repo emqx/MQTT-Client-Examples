@@ -1,11 +1,17 @@
 # sub.py
+import binascii
+import os
 import time
 from umqtt.simple import MQTTClient
 
 # Define the connection information for the sub client
 SERVER="broker.emqx.io"
 ClientID = f'raspberry-sub-{time.time_ns()}'
-user = "emqx"
+# broker.emqx.io gives each username its own topic space. Use the same username in
+# pub.py and sub.py: leave it empty here to generate one, then set it in pub.py.
+user = ""
+user = user or ('emqx-' + binascii.hexlify(os.urandom(8)).decode())
+print('Username: %s' % user)
 password = "public"
 topic = "raspberry/mqtt"
 msg = b'{"msg":"hello"}'
