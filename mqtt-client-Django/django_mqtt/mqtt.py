@@ -23,6 +23,7 @@ def create_mqtt_client():
     # Only set credentials if they are provided
     if settings.MQTT_USER and settings.MQTT_PASSWORD:
         client.username_pw_set(settings.MQTT_USER, settings.MQTT_PASSWORD)
+        print(f"Username: {settings.MQTT_USER}")
     
     client.connect(
         host=settings.MQTT_SERVER,
