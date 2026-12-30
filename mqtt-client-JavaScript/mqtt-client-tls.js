@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const mqtt = require('mqtt')
 
 /***
@@ -14,6 +15,11 @@ const mqtt = require('mqtt')
  */
 const url = 'mqtts://broker.emqx.io:8883'
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username = 'emqx-' + crypto.randomBytes(8).toString('hex')
+console.log(`Username: ${username}`)
+
 // Create an MQTT client instance
 const options = {
   // Clean session
@@ -21,7 +27,7 @@ const options = {
   connectTimeout: 4000,
   // Authentication
   clientId: 'emqx_test',
-  username: 'emqx_test',
+  username,
   password: 'emqx_test',
   rejectUnauthorized: true,
 }
