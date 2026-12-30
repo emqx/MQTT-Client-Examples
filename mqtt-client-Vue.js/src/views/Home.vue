@@ -155,6 +155,12 @@
 <script>
 import mqtt from 'mqtt'
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username =
+  'emqx-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')
+console.log(`Username: ${username}`)
+
 export default {
   name: 'Home',
 
@@ -176,7 +182,7 @@ export default {
             .toString(16)
             .substring(2, 8),
         // auth
-        username: 'emqx_test',
+        username,
         password: 'emqx_test',
       },
       subscription: {
