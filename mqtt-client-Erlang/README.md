@@ -23,6 +23,7 @@ rebar3 shell
 3. Run the TCP examples, i.e:
 ```
 1> mqttex:run(tcp).
+Username: emqx-1a2b3c4d5e6f7a8b
 publish msg[1] success!
 publish msg[2] success!
 publish msg[3] success!
@@ -35,5 +36,7 @@ received message topic: <<"testtopic/1">>, payload: <<"123456">>
 ok
 2>
 ```
+
+The example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it. broker.emqx.io gives each username its own topic space: to exchange messages with the example from another client, such as MQTTX, use the printed username in that client.
 
 Of course, you can also run example programs based on other communication layers by executing `mqttex:run(tls)` or `mqttex:run(ws)` or `mqttex:run(wss)`.

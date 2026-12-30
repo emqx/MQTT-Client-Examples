@@ -3,12 +3,17 @@ package io.emqx.mqtt;
 import org.eclipse.paho.client.mqttv3.*;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+import java.security.SecureRandom;
+
 public class SubscribeSample {
     public static void main(String[] args) {
 
         String broker = "tcp://broker.emqx.io:1883";
         String topic = "mqtt/test";
-        String username = "emqx";
+        // broker.emqx.io gives each username its own topic space. Use this username in every
+        // client that should exchange messages with this one (pass it as the first argument).
+        String username = args.length > 0 ? args[0] : String.format("emqx-%016x", new SecureRandom().nextLong());
+        System.out.println("Username: " + username);
         String password = "public";
         String clientid = "subscribe_client";
         int qos = 0;

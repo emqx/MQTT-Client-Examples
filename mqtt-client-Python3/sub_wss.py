@@ -1,7 +1,9 @@
 # python 3.6
 
 import logging
+import os
 import random
+import secrets
 import time
 
 from paho.mqtt import client as mqtt_client
@@ -11,7 +13,9 @@ PORT = 8084
 TOPIC = "python-mqtt/wss"
 # generate client ID with pub prefix randomly
 CLIENT_ID = f'python-mqtt-wss-sub-{random.randint(0, 1000)}'
-USERNAME = 'emqx'
+# broker.emqx.io gives each username its own topic space. Use this username in every
+# client that should exchange messages with this one (set MQTT_USERNAME to reuse one).
+USERNAME = os.environ.get('MQTT_USERNAME') or f'emqx-{secrets.token_hex(8)}'
 PASSWORD = 'public'
 
 FIRST_RECONNECT_DELAY = 1
@@ -68,6 +72,7 @@ def connect_mqtt():
 
 
 def run():
+    print(f'Username: {USERNAME}')
     logging.basicConfig(format='%(asctime)s - %(levelname)s: %(message)s',
                         level=logging.DEBUG)
     client = connect_mqtt()

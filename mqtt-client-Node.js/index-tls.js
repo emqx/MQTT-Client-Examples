@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const mqtt = require('mqtt')
 const fs = require('fs')
 /* 
@@ -19,6 +20,10 @@ const { connectOptions } = require('./use_mqtts.js')
  */
 
 const clientId = 'emqx_nodejs_' + Math.random().toString(16).substring(2, 8)
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username = 'emqx-' + crypto.randomBytes(8).toString('hex')
+console.log(`Username: ${username}`)
 const options = {
   clientId,
   clean: true,
@@ -27,7 +32,7 @@ const options = {
    * By default, EMQX allows clients to connect without authentication.
    * https://docs.emqx.com/en/enterprise/v4.4/advanced/auth.html#anonymous-login
    */
-  username: 'emqx_test',
+  username,
   password: 'emqx_test',
   reconnectPeriod: 1000,
   // Enable the SSL/TLS, whether a client verifies the server's certificate chain and host name

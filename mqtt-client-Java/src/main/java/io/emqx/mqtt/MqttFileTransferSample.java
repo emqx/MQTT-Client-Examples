@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 
 public class MqttFileTransferSample {
 
@@ -182,7 +183,9 @@ public class MqttFileTransferSample {
     }
 
     public static void main(String[] args) {
-        String userName = "emqx";
+        // broker.emqx.io gives each username its own topic space.
+        // Use this username in every client that should exchange messages with this one.
+        String userName = String.format("emqx-%016x", new SecureRandom().nextLong());
         String password = "public";
         String broker = "tcp://broker.emqx.io:1883";
         String filePath = "";
@@ -242,7 +245,7 @@ public class MqttFileTransferSample {
                         "-h Help information\n" +
                         "-b MQTT broker url [default: tcp://broker.emqx.io:1883]\n" +
                         "-f The absolute path of the file to be uploaded [Required]\n" +
-                        "-u Username [default: emqx]\n" +
+                        "-u Username [default: random emqx-<16 hex characters>]\n" +
                         "-z Password [default: public]\n"
         );
     }

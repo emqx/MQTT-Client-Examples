@@ -3,6 +3,7 @@ using MQTTnet.Client;
 using MQTTnet.Packets;
 using MQTTnet.Protocol;
 using System.Security.Authentication;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
@@ -11,6 +12,10 @@ namespace MqttClient
 {
     public static class Client
     {
+        // broker.emqx.io gives each username its own topic space.
+        // Use this username in every client that should exchange messages with this one.
+        private static readonly string Username = "emqx-" + RandomNumberGenerator.GetHexString(16, true);
+
         public static async Task TlsClientWithCA(string caFile)
         {
             var mqttFactory = new MqttFactory();
@@ -20,7 +25,7 @@ namespace MqttClient
             using (var mqttClient = mqttFactory.CreateMqttClient())
             {
                 var mqttClientOptions = new MqttClientOptionsBuilder().WithTcpServer("broker.emqx.io", 8883)
-                    .WithCredentials("emqx", "public")
+                    .WithCredentials(Username, "public")
                     .WithTls(
                         new MqttClientOptionsBuilderTlsParameters()
                         {
@@ -59,6 +64,7 @@ namespace MqttClient
 
                 using (var timeout = new CancellationTokenSource(5000))
                 {
+                    Console.WriteLine($"Username: {Username}");
                     await mqttClient.ConnectAsync(mqttClientOptions, timeout.Token);
 
                     Console.WriteLine("The MQTT client is connected.");
@@ -96,7 +102,7 @@ namespace MqttClient
             using (var mqttClient = mqttFactory.CreateMqttClient())
             {
                 var mqttClientOptions = new MqttClientOptionsBuilder().WithTcpServer("broker.emqx.io", 8883)
-                    .WithCredentials("emqx", "public")
+                    .WithCredentials(Username, "public")
                     .WithTls(
                         new MqttClientOptionsBuilderTlsParameters()
                         {
@@ -137,6 +143,7 @@ namespace MqttClient
 
                 using (var timeout = new CancellationTokenSource(5000))
                 {
+                    Console.WriteLine($"Username: {Username}");
                     await mqttClient.ConnectAsync(mqttClientOptions, timeout.Token);
 
                     Console.WriteLine("The MQTT client is connected.");

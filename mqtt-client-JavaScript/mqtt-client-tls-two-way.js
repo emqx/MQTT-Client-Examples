@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const mqtt = require('mqtt')
 const fs = require('fs')
 const path = require('path')
@@ -13,6 +14,11 @@ const KEY = fs.readFileSync(path.join(__dirname, '/client.key'))
 const CERT = fs.readFileSync(path.join(__dirname, '/client.pem'))
 const CA_CERT = fs.readFileSync(path.join(__dirname, './server-ca.crt'))
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+const username = 'emqx-' + crypto.randomBytes(8).toString('hex')
+console.log(`Username: ${username}`)
+
 // Create an MQTT client instance
 const options = {
   // Clean session
@@ -20,7 +26,7 @@ const options = {
   connectTimeout: 4000,
   // Authentication
   clientId: 'emqx_test',
-  username: 'emqx_test',
+  username,
   password: 'emqx_test',
   rejectUnauthorized: true,
   key: KEY,

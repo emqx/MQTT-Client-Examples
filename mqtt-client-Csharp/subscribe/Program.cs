@@ -1,4 +1,5 @@
 using System;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using MQTTnet;
@@ -52,7 +53,10 @@ namespace subscribe
             int port = 1883;
             string topic = "Csharp/mqtt";
             string clientId = Guid.NewGuid().ToString();
-            string username = "emqx";
+            // broker.emqx.io gives each username its own topic space. Use this username in every
+            // client that should exchange messages with this one (pass it as the first argument).
+            string username = args.Length > 0 ? args[0] : "emqx-" + RandomNumberGenerator.GetHexString(16, true);
+            Console.WriteLine($"Username: {username}");
             string password = "public";
 
             var client = await ConnectMQTT(broker, port, clientId, username, password);

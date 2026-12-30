@@ -6,9 +6,13 @@ These examples show how to publish and subscribe to MQTT 5.0 messages with
 - `pub_sub_tcp.py` connects over TCP.
 - `pub_sub_tls.py` connects over TLS and verifies the broker certificate.
 
-Both examples use the public EMQX broker at `broker.emqx.io` with the public
-`emqx/public` credentials. Do not use this broker for production workloads or
-publish sensitive data to it.
+Both examples use the public EMQX broker at `broker.emqx.io`. Do not use this
+broker for production workloads or publish sensitive data to it.
+
+Each example generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at
+start and prints it. broker.emqx.io gives each username its own topic space: to
+exchange messages with the example from another client, such as MQTTX, use the
+printed username in that client.
 
 ## Prerequisites
 

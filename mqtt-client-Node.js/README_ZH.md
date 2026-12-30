@@ -45,3 +45,5 @@ node index-tls.js
 ```bash
 node index-tls-two-way.js
 ```
+
+示例启动时会生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`）并打印出来。broker.emqx.io 为每个用户名提供独立的主题空间：如需在其他客户端（例如 MQTTX）中与示例互通消息，请在该客户端中使用打印出的用户名。

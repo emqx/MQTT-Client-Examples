@@ -3,6 +3,8 @@ package io.emqx.mqtt;
 import org.eclipse.paho.client.mqttv3.*;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+import java.security.SecureRandom;
+
 
 public class MqttSample {
     public static void main(String[] args) {
@@ -13,7 +15,11 @@ public class MqttSample {
         String clientId = MqttClient.generateClientId();
         MemoryPersistence persistence = new MemoryPersistence();
         MqttConnectOptions connOpts = new MqttConnectOptions();
-        connOpts.setUserName("emqx_user");
+        // broker.emqx.io gives each username its own topic space.
+        // Use this username in every client that should exchange messages with this one.
+        String username = String.format("emqx-%016x", new SecureRandom().nextLong());
+        System.out.println("Username: " + username);
+        connOpts.setUserName(username);
         connOpts.setPassword("emqx_password".toCharArray());
         try {
             MqttClient client = new MqttClient(broker, clientId, persistence);

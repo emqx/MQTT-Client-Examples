@@ -38,6 +38,8 @@ pip install -r requirements.txt
 python flask_mqtt_app.py
 ```
 
+应用程序启动时会生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`）并输出到日志。broker.emqx.io 为每个用户名提供独立的主题空间：如需在其他客户端（例如 MQTTX）中与应用程序互通消息，请在该客户端中使用日志中的用户名。
+
 ## 使用方法
 
 - MQTT 客户端订阅指定的主题，并记录收到的任何消息。

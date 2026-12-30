@@ -1,3 +1,4 @@
+import secrets
 import ssl
 from uuid import uuid4
 
@@ -9,8 +10,12 @@ BROKER = "broker.emqx.io"
 PORT = 8883
 TOPIC = "python-faststream/tls"
 CLIENT_ID = f"python-faststream-tls-{uuid4().hex[:8]}"
-USERNAME = "emqx"
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+USERNAME = f"emqx-{secrets.token_hex(8)}"
 PASSWORD = "public"
+
+print(f"Username: {USERNAME}")
 
 ssl_context = ssl.create_default_context()
 security = SASLPlaintext(

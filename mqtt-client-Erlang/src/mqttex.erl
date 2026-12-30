@@ -21,45 +21,52 @@
 %-define(HOST, "127.0.0.1").
 -define(HOST, "broker.emqx.io").
 
-run(tcp) ->
-    Client = connect_mqtt_broker(tcp, ?HOST, 1883),
+run(Transport) ->
+    %% broker.emqx.io gives each username its own topic space.
+    %% Use this username in every client that should exchange messages with this one.
+    Username = iolist_to_binary(["emqx-", string:lowercase(binary:encode_hex(crypto:strong_rand_bytes(8)))]),
+    io:format("Username: ~s~n", [Username]),
+    run(Transport, Username).
+
+run(tcp, Username) ->
+    Client = connect_mqtt_broker(tcp, ?HOST, 1883, Username),
     publish_example(Client),
     async_publish_example(Client),
     subscribe_example(Client),
-    receive_message_example(Client),
+    receive_message_example(Client, Username),
     disconnect(Client);
-run(tls) ->
-    Client = connect_mqtt_broker(tls, ?HOST, 8883),
+run(tls, Username) ->
+    Client = connect_mqtt_broker(tls, ?HOST, 8883, Username),
     publish_example(Client),
     async_publish_example(Client),
     subscribe_example(Client),
-    receive_message_example(Client),
+    receive_message_example(Client, Username),
     disconnect(Client);
-run(ws) ->
-    Client = connect_mqtt_broker(ws, ?HOST, 8083),
+run(ws, Username) ->
+    Client = connect_mqtt_broker(ws, ?HOST, 8083, Username),
     publish_example(Client),
     async_publish_example(Client),
     subscribe_example(Client),
-    receive_message_example(Client),
+    receive_message_example(Client, Username),
     disconnect(Client);
-run(wss) ->
-    Client = connect_mqtt_broker(wss, ?HOST, 8084),
+run(wss, Username) ->
+    Client = connect_mqtt_broker(wss, ?HOST, 8084, Username),
     publish_example(Client),
     async_publish_example(Client),
     subscribe_example(Client),
-    receive_message_example(Client),
+    receive_message_example(Client, Username),
     disconnect(Client).
 
 %%--------------------------------------------------------------------
 %% Connect Examples
 
-connect_mqtt_broker(Transport, Host, Port) ->
-    connect_mqtt_broker(Transport, Host, Port, <<"mqtt-client-erl-tcp-example">>).
+connect_mqtt_broker(Transport, Host, Port, Username) ->
+    connect_mqtt_broker(Transport, Host, Port, <<"mqtt-client-erl-tcp-example">>, Username).
 
-connect_mqtt_broker(Transport, Host, Port, ClientId)
+connect_mqtt_broker(Transport, Host, Port, ClientId, Username)
   when Transport == tcp;
        Transport == tls ->
-    Opts = base_options(Transport, Host, Port, ClientId),
+    Opts = base_options(Transport, Host, Port, ClientId, Username),
     {ok, Client} = emqtt:start_link(Opts),
     case emqtt:connect(Client) of
         {ok, _Props} ->
@@ -68,10 +75,10 @@ connect_mqtt_broker(Transport, Host, Port, ClientId)
             io:format("Failed to connect to broker~n"),
             error(Reason)
     end;
-connect_mqtt_broker(Transport, Host, Port, ClientId)
+connect_mqtt_broker(Transport, Host, Port, ClientId, Username)
   when Transport == ws;
        Transport == wss ->
-    Opts = base_options(Transport, Host, Port, ClientId),
+    Opts = base_options(Transport, Host, Port, ClientId, Username),
     {ok, Client} = emqtt:start_link(Opts),
     case emqtt:ws_connect(Client) of
         {ok, _Props} ->
@@ -81,11 +88,11 @@ connect_mqtt_broker(Transport, Host, Port, ClientId)
             error(Reason)
     end.
 
-base_options(Transport, Host, Port, ClientId) ->
+base_options(Transport, Host, Port, ClientId, Username) ->
     Basic = [{host, Host},
              {port, Port},
              {clientid, ClientId},
-             {username, <<"usera">>},
+             {username, Username},
              {password, <<"pass">>},
              {clean_start, true},
              {keepalive, 60}
@@ -217,9 +224,9 @@ subscribe_example(Client) ->
 %%--------------------------------------------------------------------
 %% Receive messages
 
-receive_message_example(Client) ->
+receive_message_example(Client, Username) ->
     Topic = <<"testtopic/1">>,
-    Publisher = connect_mqtt_broker(tcp, ?HOST, 1883, <<"publisher">>),
+    Publisher = connect_mqtt_broker(tcp, ?HOST, 1883, <<"publisher">>, Username),
     %% subsribe first
     {ok, _, _} = emqtt:subscribe(Client, Topic, 1),
     ok = emqtt:publish(Publisher, Topic, <<"This is message from publisher">>),

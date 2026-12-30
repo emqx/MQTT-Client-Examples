@@ -6,13 +6,18 @@ require Logger
 
 Process.flag(:trap_exit, true)
 
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+username = "emqx-" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
+IO.puts("Username: #{username}")
+
 topic = "topic-#{:rand.uniform(9999999)}-#{:erlang.system_time(:millisecond)}"
 
 {:ok, subscriber} = :emqtt.start_link(
   host: "broker.emqx.io",
   port: 1883,
   client_id: "elixir_subscriber",
-  username: "user",
+  username: username,
   password: "password"
 )
 {:ok, _} = :emqtt.connect(subscriber)
@@ -24,7 +29,7 @@ qos1_granted = 1
   host: "broker.emqx.io",
   port: 1883,
   client_id: "elixir_publisher",
-  username: "user",
+  username: username,
   password: "password"
 )
 {:ok, _} = :emqtt.connect(publisher)

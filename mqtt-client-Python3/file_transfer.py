@@ -24,11 +24,15 @@ import logging
 import os
 import json
 import hashlib
+import secrets
 import paho.mqtt.client as mqtt
 
 BROKER = 'broker.emqx.io'
 PORT = 1883
 CLIENTID = 'python-mqtt-file-transfer-1'
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+USERNAME = f'emqx-{secrets.token_hex(8)}'
 
 UserData = namedtuple(
     "UserData",
@@ -98,6 +102,7 @@ def run():
 
     # MQTT options
     parser.add_argument("--client-id", default=CLIENTID, type=str, help="MQTT Client ID")
+    parser.add_argument("--username", default=USERNAME, type=str, help="MQTT Username")
     parser.add_argument("--host", default=BROKER, type=str, help="MQTT Broker host")
     parser.add_argument("--port", default=PORT, type=int, help="MQTT Broker port")
 
@@ -138,6 +143,8 @@ def run():
     client.enable_logger(logging.getLogger())
     client.on_connect = on_connect
     client.on_publish = on_publish
+    client.username_pw_set(args.username)
+    print(f'Username: {args.username}')
     client.connect(args.host, args.port, keepalive=120)
 
     client.loop_forever()

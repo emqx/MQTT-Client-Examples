@@ -17,7 +17,7 @@ Edit application.properties to configure your MQTT broker connection:
 
 - mqtt.broker-url: MQTT broker URL (default: tcp://broker.emqx.io:1883)
 - mqtt.client-id: Unique client identifier
-- mqtt.username: Username for authentication
+- mqtt.username: Username. Leave it empty to use a random username such as `emqx-1a2b3c4d5e6f7a8b`, printed at connect. broker.emqx.io gives each username its own topic space: to exchange messages with the application from another client, such as MQTTX, use the printed username in that client.
 - mqtt.password: Password for authentication
 
 ## How to Run

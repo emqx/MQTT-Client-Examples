@@ -6,10 +6,15 @@ use Simps\MQTT\Config\ClientConfig;
 use Swoole\Coroutine;
 use Simps\MQTT\Protocol\Types;
 
+// broker.emqx.io gives each username its own topic space.
+// Use this username in every client that should exchange messages with this one.
+define('USERNAME', 'emqx-' . bin2hex(random_bytes(8)));
+printf("Username: %s\n", USERNAME);
+
 function getConfig()
 {
     $config = new ClientConfig();
-    $config->setUserName('emqx_user')
+    $config->setUserName(USERNAME)
     ->setPassword('public')
     ->setClientId('emqx_example_'.Client::genClientID())
     ->setKeepAlive(10)

@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import secrets
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -125,5 +126,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MQTT_SERVER = 'broker.emqx.io'
 MQTT_PORT = 1883
 MQTT_KEEPALIVE = 60
-MQTT_USER = 'emqx'
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+MQTT_USER = f'emqx-{secrets.token_hex(8)}'
 MQTT_PASSWORD = 'public'

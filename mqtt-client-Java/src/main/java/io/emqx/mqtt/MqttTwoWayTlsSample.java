@@ -3,6 +3,7 @@ package io.emqx.mqtt;
 import org.eclipse.paho.client.mqttv3.*;
 
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.text.MessageFormat;
 import java.util.Arrays;
 
@@ -11,7 +12,9 @@ public class MqttTwoWayTlsSample {
     private static final String BROKER = "broker.emqx.io";
     private static final String PORT = "8883";
     private static final String CLIENT_ID = MqttClient.generateClientId();
-    private static final String USERNAME = "emqx";
+    // broker.emqx.io gives each username its own topic space.
+    // Use this username in every client that should exchange messages with this one.
+    private static final String USERNAME = String.format("emqx-%016x", new SecureRandom().nextLong());
     private static final String PASSWORD = "public";
     private static final int CONNECT_TIMEOUT = 300;
     private static final boolean CLEAN_SESSION = true;
@@ -61,6 +64,7 @@ public class MqttTwoWayTlsSample {
             options.setCleanSession(CLEAN_SESSION);
             options.setSocketFactory(SSLUtils.getSocketFactory(CA_CERT_PATH, CLIENT_CERT_PATH, CLIENT_KEY_PATH, ""));
 
+            System.out.println("Username: " + USERNAME);
             System.out.println("Connecting to broker: " + server);
             client.connect(options);
 
