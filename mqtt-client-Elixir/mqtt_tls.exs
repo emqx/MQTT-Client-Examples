@@ -7,13 +7,18 @@ require Logger
 
 Process.flag(:trap_exit, true)
 
+# broker.emqx.io gives each username its own topic space.
+# Use this username in every client that should exchange messages with this one.
+username = "emqx-" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
+IO.puts("Username: #{username}")
+
 ## Connect via SSL and verify the server certificate
 
 {:ok, subscriber} = :emqtt.start_link(
   host: "broker.emqx.io",
   port: 8883,
   client_id: "elixir_subscriber",
-  username: "user",
+  username: username,
   password: "password",
   ssl: true,
   ## https://www.erlang.org/doc/man/ssl.html#type-tls_client_option
@@ -35,7 +40,7 @@ Logger.info("Successfully connected to broker via SSL")
   host: "broker.emqx.io",
   port: 8883,
   client_id: "elixir_subscriber",
-  username: "user",
+  username: username,
   password: "password",
   ssl: true,
   ## https://www.erlang.org/doc/man/ssl.html#type-tls_client_option
