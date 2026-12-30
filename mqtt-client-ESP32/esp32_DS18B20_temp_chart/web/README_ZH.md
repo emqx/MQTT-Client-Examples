@@ -35,14 +35,16 @@
 
     - `MQTT_BROKER_URL`
     - `MQTT_BROKER_PORT`
-    - `MQTT_USERNAME`
+    - `MQTT_USERNAME`（或者设置环境变量 `MQTT_USERNAME`）
     - `MQTT_PASSWORD`
     - `MQTT_CLIENT_ID`
+
+   broker.emqx.io 为每个用户名提供独立的主题空间，因此请使用与 ESP32（其 `mqtt_username`）相同的用户名。请使用一个唯一且难以猜测的用户名（例如一个较长的随机字符串）。如果未设置 `MQTT_USERNAME`，应用程序启动时会生成一个随机用户名（例如 `emqx-1a2b3c4d5e6f7a8b`）并打印出来。
 
 5. **运行应用程序：**
 
    ```
-   python app.py
+   MQTT_USERNAME=<your-username> python app.py
    ```
 
    在 `http://localhost:8080` 访问 Web 界面。
@@ -64,13 +66,19 @@
    flyctl launch
    ```
 
-4. **部署应用程序：**
+4. **设置用户名：**
+
+   ```
+   flyctl secrets set MQTT_USERNAME=<your-username>
+   ```
+
+5. **部署应用程序：**
 
    ```
    flyctl deploy
    ```
 
-5. **验证部署：**
+6. **验证部署：**
 
    ```
    flyctl status

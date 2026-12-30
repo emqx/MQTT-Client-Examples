@@ -4,6 +4,15 @@ This project consists of two main parts: an ESP32 device sending temperature dat
 
 ![webui.png](_assets/webui.png)
 
+## Username
+
+broker.emqx.io gives each username its own topic space, so the ESP32 and the web application must use the same username. Use a unique, hard-to-guess username, for example a long random string.
+
+- The web application reads the username from the `MQTT_USERNAME` environment variable. If it is not set, the application generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at start and prints it.
+- The ESP32 code reads the username from `mqtt_username`. If it is empty, the ESP32 generates a random username at boot and prints it on the serial monitor.
+
+Set the same value in both places, or start the web application without `MQTT_USERNAME` and copy the username that it prints into `mqtt_username`.
+
 ## Part 1: ESP32 Temperature Monitoring
 
 ### Requirements
@@ -30,7 +39,7 @@ This project consists of two main parts: an ESP32 device sending temperature dat
     - `DallasTemperature`
 
 4. **Configure Wi-Fi and MQTT Settings**:
-   Modify the provided ESP32 code in Arduino IDE with your Wi-Fi and MQTT details.
+   Modify the provided ESP32 code in Arduino IDE with your Wi-Fi and MQTT details, and set `mqtt_username` (see [Username](#username)).
 
 5. **Connect the DS18B20 Sensor to ESP32**:
     - DS18B20 VCC to ESP32 3.3V
@@ -72,7 +81,7 @@ This project consists of two main parts: an ESP32 device sending temperature dat
 
 5. **Run the Application**:
    ```
-   python app.py
+   MQTT_USERNAME=<your-username> python app.py
    ```
    Access at `http://localhost:8080`.
 
@@ -91,12 +100,17 @@ This project consists of two main parts: an ESP32 device sending temperature dat
    flyctl launch
    ```
 
-4. **Deploy the App**:
+4. **Set the Username**:
+   ```
+   flyctl secrets set MQTT_USERNAME=<your-username>
+   ```
+
+5. **Deploy the App**:
    ```
    flyctl deploy
    ```
 
-5. **Verify Deployment**:
+6. **Verify Deployment**:
    ```
    flyctl status
    ```

@@ -31,9 +31,11 @@ This project involves an ESP32 device using MQTT to send temperature data. The E
    const char* wifi_ssid = "your_wifi_ssid";
    const char* wifi_password = "your_wifi_password";
    const char* mqtt_broker = "your_mqtt_broker";
-   const char* mqtt_username = "your_mqtt_username";
+   char mqtt_username[64] = "";  // the username of the web app, or empty to generate one at boot
    const char* mqtt_password = "your_mqtt_password";
    ```
+
+   broker.emqx.io gives each username its own topic space, so set `mqtt_username` to the same username as the web app (its `MQTT_USERNAME`). Use a unique, hard-to-guess username, for example a long random string. If `mqtt_username` is empty, the ESP32 generates a random username such as `emqx-1a2b3c4d5e6f7a8b` at boot and prints it on the serial monitor.
 
 5. **Connect the DS18B20 Sensor to ESP32**:
    Connect the DS18B20 sensor to your ESP32:
@@ -45,4 +47,4 @@ This project involves an ESP32 device using MQTT to send temperature data. The E
    Connect the ESP32 to your computer, select the correct board and port in Arduino IDE, and upload the code.
 
 7. **Monitor the Temperature Data**:
-   Once the code is uploaded, the ESP32 will start sending temperature data to the MQTT broker.
+   Once the code is uploaded, the ESP32 will start sending temperature data to the MQTT broker. To watch the data in MQTTX or another client, use the username that the ESP32 prints on the serial monitor in that client.
