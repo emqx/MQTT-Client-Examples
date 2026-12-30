@@ -31,7 +31,9 @@ ip link del zeth 2>/dev/null || true
 # ─── Start Zephyr ───
 echo "🟢 Starting Zephyr..."
 set -m  # enable job control (required for fg)
-"$APP_PATH" &
+# --seed-random: seed the native_sim entropy source from /dev/urandom, so that the
+# random client ID and username differ between runs
+"$APP_PATH" --seed-random &
 ZEPHYR_PID=$!
 
 # Verify the process is alive

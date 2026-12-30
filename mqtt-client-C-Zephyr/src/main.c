@@ -91,6 +91,14 @@ static struct sockaddr_storage broker_addr;
 /** 连接时使用的 Client ID */
 static char client_id_global[32];
 
+/**
+ * @brief 未指定 -u 时使用的用户名：首次连接时随机生成，重启前所有子命令共用。
+ *
+ * broker.emqx.io 为每个用户名提供独立的主题空间。
+ * 需要与本客户端互通消息的其他客户端，请使用同一个用户名。
+ */
+static char default_username[22];
+
 /** 连接状态标志：MQTT_EVT_CONNACK 后置 true，DISCONNECT 后置 false */
 static volatile bool is_connected = false;
 
@@ -155,7 +163,7 @@ static void print_common_options_help(const struct shell *sh)
     shell_print(sh, "  -p, --port <NUMBER>      Broker port (default: 1883)");
     shell_print(sh, "  -i, --client_id <STRING> MQTT Client ID (default: random)");
     shell_print(sh, "  -k, --keepalive <SEC>    Keepalive interval in seconds (default: 60)");
-    shell_print(sh, "  -u, --username <USER>    Username for broker authentication");
+    shell_print(sh, "  -u, --username <USER>    Username (default: random, kept until restart)");
     shell_print(sh, "  -P, --password <PASS>    Password for broker authentication");
 
 #ifdef CONFIG_MQTT_LIB_TLS
@@ -441,6 +449,14 @@ static int common_mqtt_connect(const struct shell *sh, struct mqtt_conn_params *
 
     static struct mqtt_utf8 username_utf8;
     static struct mqtt_utf8 password_utf8;
+    if (strlen(p->username) == 0) {
+        if (default_username[0] == '\0') {
+            snprintf(default_username, sizeof(default_username), "emqx-%08x%08x",
+                     (unsigned int)sys_rand32_get(), (unsigned int)sys_rand32_get());
+        }
+        strncpy(p->username, default_username, sizeof(p->username) - 1);
+    }
+    shell_print(sh, "Username: %s", p->username);
     if (strlen(p->username) > 0) {
         username_utf8.utf8 = (uint8_t *)p->username;
         username_utf8.size = strlen(p->username);

@@ -15,4 +15,6 @@ echo "🟢 Starting Zephyr (NSOS/TCP-only)..."
 echo "   (Type commands at uart:~$, Ctrl+C to exit)"
 echo ""
 
-exec "$APP_PATH"
+# --seed-random: seed the native_sim entropy source from /dev/urandom, so that the
+# random client ID and username differ between runs
+exec "$APP_PATH" --seed-random
